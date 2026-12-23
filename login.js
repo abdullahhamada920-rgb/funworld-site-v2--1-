@@ -10,7 +10,9 @@ const pass=document.getElementById('password');
 document.getElementById('eye').onclick=()=>pass.type=pass.type==='password'?'text':'password';
 // الدخول
 const API='https://steep-firefly-e066.abdullahhamada920.workers.dev';
-const qrImg=q=>'<img alt="QR" style="width:190px;height:190px;background:#fff;border-radius:16px;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(q)+'">';
+const QR_COLORS=['0b1e3a','c81e3a','15803d','6d28d9','b45309'];
+const qrImg=q=>{const color=QR_COLORS[[...q].reduce((s,ch)=>s+ch.charCodeAt(0),0)%QR_COLORS.length];return '<img alt="QR" style="width:190px;height:190px;background:#fff;border-radius:16px;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&color='+color+'&data='+encodeURIComponent(q)+'">'};
+const homeBtn='<br><br><button type="button" onclick="location.href=\'/\'" style="padding:14px 28px;border:0;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer;background:linear-gradient(90deg,#c81e3a,#f59e0b);color:#fff">دخول الموقع 🏠</button>';
 document.getElementById('loginForm').onsubmit=async e=>{e.preventDefault();
  const m=document.getElementById('msg');m.style.color='#fff';m.textContent='جاري الدخول...';
  try{
@@ -20,7 +22,7 @@ document.getElementById('loginForm').onsubmit=async e=>{e.preventDefault();
   const d=await r.json();
   if(!d.ok){m.style.color='#ffb3b3';m.textContent=d.msg;return}
   m.style.color='#7CFC9A';m.textContent='تمام، دخلت ✅';
-  document.getElementById('result').innerHTML='أهلاً '+d.parentName+' 🎉'+d.children.map(c=>'<br>'+(c.photo_url?'<img src="'+c.photo_url+'" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:4px solid #f5c542"><br>':'')+'<b>'+c.name+'</b> ('+c.age+' سنين)<br>'+qrImg(c.qr_code)+'<br>'+c.qr_code).join('');
+  document.getElementById('result').innerHTML='أهلاً '+d.parentName+' 🎉'+d.children.map(c=>'<br>'+(c.photo_url?'<img src="'+c.photo_url+'" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:4px solid #f5c542"><br>':'')+'<b>'+c.name+'</b> ('+c.age+' سنين)<br>'+qrImg(c.qr_code)+'<br>'+c.qr_code).join('')+homeBtn;
  }catch(err){m.style.color='#ffb3b3';m.textContent=err.name==='AbortError'?'السيرفر اتأخر عن 10 ثواني، جرّب تاني':'مش قادر أوصل للسيرفر، جرّب تاني'}
 };
 
@@ -56,7 +58,7 @@ document.getElementById('registerForm').onsubmit=async e=>{e.preventDefault();
   const d=await r.json();
   if(!d.ok){m.style.color='#ffb3b3';m.textContent=d.msg;return}
   m.style.color='#7CFC9A';
-  m.innerHTML='اتسجل الطفل بنجاح 🎉<br>ده كود الدخول بتاعه، صوّره واحتفظ بيه:<br>'+qrImg(d.qr)+'<br>'+d.qr;
+  m.innerHTML='اتسجل الطفل بنجاح 🎉<br>ده كود الدخول بتاعه، صوّره واحتفظ بيه:<br>'+qrImg(d.qr)+'<br>'+d.qr+homeBtn;
  }catch(err){m.style.color='#ffb3b3';m.textContent='مش قادر أوصل للسيرفر، جرّب تاني'}
 };
 // التلج

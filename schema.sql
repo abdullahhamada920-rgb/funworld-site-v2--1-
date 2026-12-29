@@ -5,3 +5,4 @@ CREATE TABLE IF NOT EXISTS children(
 CREATE TABLE IF NOT EXISTS attendance(
  id INTEGER PRIMARY KEY AUTOINCREMENT, child_id TEXT, day TEXT,
  at TEXT DEFAULT (datetime('now','+2 hours')), UNIQUE(child_id,day));
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);

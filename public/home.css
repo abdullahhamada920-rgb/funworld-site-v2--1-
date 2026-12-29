@@ -84,14 +84,3 @@ footer a{color:#fff;text-decoration:none;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 
 .priceHead{text-align:center;font-size:26px;margin:44px 0 20px}
-
-.profileCard{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff;border:2px solid #ffe3b3;border-radius:28px;padding:30px 26px;box-shadow:0 14px 34px #7a4a0014;max-width:860px;margin:auto;text-align:right}
-.profilePhoto{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid #f5c542}
-.profilePhoto.emoji{display:grid;place-items:center;font-size:72px;background:#fff0c2}
-.profileInfo h3{margin:0 0 8px;font-size:28px}
-.profileInfo p{margin:6px 0;color:#43536b;font-weight:700}
-.profileInfo .btn{margin-top:12px;background:#c81e3a}
-.profileQR{text-align:center;display:grid;gap:8px;justify-items:center}
-.profileQR img{width:170px;height:170px;background:#fff;padding:8px;border:2px solid #ffe3b3;border-radius:18px}
-.profileQR small{color:#5b6b84;font-weight:700;line-height:1.7}
-@media(max-width:640px){.profileCard{text-align:center;justify-content:center}}

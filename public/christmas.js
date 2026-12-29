@@ -27,3 +27,10 @@ rs();addEventListener('resize',rs);
  f.forEach(p=>{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();p.y+=p.s;p.x+=p.d;
  if(p.y>H){p.y=-5;p.x=Math.random()*W}if(p.x>W)p.x=0;if(p.x<0)p.x=W});
  requestAnimationFrame(draw)})();
+
+fetch('/api/settings').then(r=>r.ok?r.json():{}).then(s=>{
+ if(s.event_title)document.getElementById('title').textContent=s.event_title;
+ if(s.event_date||s.event_price)document.getElementById('details').innerHTML=
+  (s.event_date||CONFIG.date)+'<br>'+CONFIG.place+'<br>'+(s.event_price||CONFIG.price);
+ if(s.event_discount)CONFIG.discount=s.event_discount;
+}).catch(()=>{});

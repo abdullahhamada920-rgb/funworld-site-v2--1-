@@ -17,10 +17,9 @@ let photoData='';
 $('childPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;
  const r=new FileReader();r.onload=()=>{photoData=r.result;const i=$('childPreview');i.src=photoData;i.style.display='block';$('photoText').innerHTML='✅ اتختارت الصورة<br><small>دوس تاني لو عايز تغيّرها</small>'};r.readAsDataURL(f)};
 const phoneOk=p=>/^01[0125]\d{8}$/.test(p.replace(/\s/g,''));
-function goHome(child){
- localStorage.setItem('fw_session',child.username);
- $('result').innerHTML='🎉 أهلًا '+child.childName+'<br><small>بنوديك للموقع الرئيسي...</small>';
- setTimeout(()=>location.href='index.html#profile',900);
+function showQR(child){
+ const data='FUNWORLD:'+child.id+':'+child.username;
+ $('result').innerHTML=`🎉 أهلًا ${child.childName}<br><img alt="QR" style="width:180px;height:180px;background:#fff;padding:8px;border-radius:16px" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=${encodeURIComponent(data)}"><br><small>ده الـ QR الخاص بطفلك، خده سكرين شوت 📸</small>`;
 }
 // تسجيل جديد
 $('registerForm').onsubmit=e=>{e.preventDefault();const m=$('regMsg');m.textContent='';
@@ -31,16 +30,20 @@ $('registerForm').onsubmit=e=>{e.preventDefault();const m=$('regMsg');m.textCont
  const all=load();
  if(all.some(c=>c.username===child.username))return m.textContent='اسم المستخدم ده متاخد، جرّب غيره';
  all.push(child);save(all);
- $('regMsg').style.color='#9bf0b3';$('regMsg').textContent='✅ اتسجّل بنجاح';
- goHome(child);
+ fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(child)}).catch(()=>{});
+ document.querySelector('[data-tab="loginForm"]').click();
+ $('username').value=child.username;$('msg').style.color='#9bf0b3';$('msg').textContent='✅ اتسجّل بنجاح';
+ showQR(child);
 };
 // دخول
-$('loginForm').onsubmit=e=>{e.preventDefault();const m=$('msg');m.style.color='#ffb3b3';m.textContent='';
+$('loginForm').onsubmit=async e=>{e.preventDefault();const m=$('msg');m.style.color='#ffb3b3';m.textContent='';
  const u=$('username').value.trim().toLowerCase(),p=$('password').value,ph=$('phone').value.trim();
- const child=load().find(c=>c.username===u&&c.password===p);
+ let child=load().find(c=>c.username===u&&c.password===p);
+ if(!child){try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:u,password:p})});
+   if(r.ok){child=(await r.json()).child;const a=load();a.push({...child,password:p});save(a);}}catch(e){}}
  if(!child)return m.textContent='اسم المستخدم أو كلمة المرور غلط، أو لسه مسجّلتش طفلك';
  if(ph&&ph!==child.parentPhone)return m.textContent='رقم الموبايل مش مطابق لرقم ولي الأمر المسجّل';
- m.style.color='#9bf0b3';m.textContent='✅ دخول ناجح';goHome(child);
+ m.style.color='#9bf0b3';m.textContent='✅ دخول ناجح';showQR(child);
 };
 // تلج
 (()=>{const c=$('snow'),x=c.getContext('2d');let f=[];
@@ -48,5 +51,3 @@ $('loginForm').onsubmit=e=>{e.preventDefault();const m=$('msg');m.style.color='#
  rs();addEventListener('resize',rs);
  (function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#ffffffcc';f.forEach(p=>{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();p.y+=p.s;p.x+=p.d;if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}if(p.x>c.width)p.x=0;if(p.x<0)p.x=c.width});requestAnimationFrame(draw)})();
 })();
-
-if(localStorage.getItem('fw_session')&&load().some(c=>c.username===localStorage.getItem('fw_session'))){location.href='index.html#profile'}

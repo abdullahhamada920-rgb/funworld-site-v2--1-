@@ -1,8 +1,68 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Fun World - الحضور</title><link rel="stylesheet" href="scan.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1e3a"><link rel="apple-touch-icon" href="icon-192.png">
-</head>
-<body><main class="card"><div style="font-size:52px">📷</div><h1>تسجيل الحضور</h1>
-<p>وجّه الكاميرا على QR الطفل</p><video id="cam" autoplay playsinline muted></video>
-<input id="code" placeholder="FW-XXXXXXXX"><button id="go">تسجيل يدوي</button>
-<div id="result"></div></main>
-<script src="scan.js"></script><script src="pwa.js"></script></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fun World | الحضور</title><link rel="icon" href="favicon.png">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Tahoma,Arial,sans-serif}
+body{margin:0;background:#0b1e3a;color:#fff;padding:20px 4vw}
+h1{text-align:center} .card{background:#ffffff12;border:1px solid #ffffff2a;border-radius:24px;padding:20px;max-width:640px;margin:16px auto}
+#reader{border-radius:18px;overflow:hidden}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:17px;text-align:center}
+button{width:100%;padding:15px;border:0;border-radius:999px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(90deg,#c81e3a,#f59e0b);cursor:pointer;margin-top:10px}
+.big{font-size:64px;font-weight:900;text-align:center;color:#f5c542;line-height:1}
+#msg{text-align:center;font-weight:900;font-size:19px;min-height:28px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ffffff22;text-align:right}
+small{color:#cfe3ff}
+</style></head><body>
+<h1>📷 حضور Fun World</h1>
+<div class="card">
+ <label>رقم الأدمن PIN<input id="pin" inputmode="numeric" placeholder="••••"></label>
+ <button id="start">ابدأ السكان</button>
+ <div id="reader" style="margin-top:14px"></div>
+ <p id="msg"></p>
+ <label>أو اكتب كود الطفل يدوي<input id="manual" placeholder="FW..."></label>
+ <button id="manualBtn">تسجيل حضور</button>
+</div>
+<div class="card">
+ <p style="text-align:center;margin:0">حضروا النهاردة</p>
+ <div class="big" id="count">–</div>
+ <p style="text-align:center"><small id="total"></small></p>
+ <table><thead><tr><th>#</th><th>الطفل</th><th>السن</th><th>وقت الحضور</th></tr></thead>
+ <tbody id="list"></tbody></table>
+ <button id="refresh">تحديث القايمة 🔄</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+$('pin').value=localStorage.getItem('fw_pin')||'';
+let busy=false,lastCode='',lastAt=0;
+async function attend(code){
+ if(busy||(code===lastCode&&Date.now()-lastAt<4000))return;
+ busy=true;lastCode=code;lastAt=Date.now();
+ localStorage.setItem('fw_pin',$('pin').value);
+ try{
+  const r=await fetch('/api/attendance',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({pin:$('pin').value,code})});
+  const d=await r.json();
+  $('msg').textContent=d.msg||d.error||'حصلت مشكلة';
+  $('msg').style.color=r.ok?'#9bf0b3':'#ffb3b3';
+  if(r.ok){navigator.vibrate&&navigator.vibrate(120);refresh();}
+ }catch(e){$('msg').textContent='مش قادر أوصل للسيرفر'}
+ busy=false;
+}
+async function refresh(){
+ const r=await fetch('/api/stats?pin='+encodeURIComponent($('pin').value));
+ const d=await r.json(); if(!r.ok)return;
+ $('count').textContent=d.count;
+ $('total').textContent='من إجمالي '+d.totalChildren+' طفل متسجل · '+d.day;
+ $('list').innerHTML=d.list.map((c,i)=>`<tr><td>${i+1}</td><td>${c.child_name}</td><td>${c.age}</td><td>${(c.at||'').slice(11,16)}</td></tr>`).join('')
+   ||'<tr><td colspan="4" style="text-align:center">لسه محدش حضر النهاردة</td></tr>';
+}
+$('refresh').onclick=refresh;
+$('manualBtn').onclick=()=>attend($('manual').value.trim());
+$('start').onclick=async()=>{
+ const qr=new Html5Qrcode('reader');
+ await qr.start({facingMode:'environment'},{fps:10,qrbox:240},attend,()=>{});
+ $('start').textContent='الكاميرا شغالة 📷 وجّهها على الـ QR';
+};
+refresh();
+</script></body></html>

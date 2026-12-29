@@ -70,7 +70,23 @@ fetch('/api/settings').then(r=>r.ok?r.json():{}).then(s=>{
  if(s.announce_on==='1'&&s.announce){
   const bar=document.createElement('div');
   bar.textContent=s.announce;
-  bar.style.cssText='background:linear-gradient(90deg,#c81e3a,#f59e0b);color:#fff;text-align:center;font-weight:900;padding:12px 16px;font-size:17px';
+  bar.style.cssText='background:linear-gradient(90deg,#c81e3a,#f59e0b);color:#fff;text-align:center;font-weight:900;padding:12px 16px;font-size:17px;position:relative;z-index:99';
   document.body.prepend(bar);
  }
 }).catch(()=>{});
+
+
+// ===== اسم الطفل في الناف بار =====
+(function(){
+ const user=localStorage.getItem('fw_session');
+ const all=JSON.parse(localStorage.getItem('fw_children')||'[]');
+ const child=all.find(c=>c.username===user);
+ if(!child)return;
+ document.querySelectorAll('a[href="login.html"]').forEach(a=>{
+   if(a.classList.contains('navCta')){
+     a.innerHTML=(child.photo?'<img src="'+child.photo+'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:-8px;margin-inline-end:6px;border:2px solid #f5c542">':'👤 ')
+       +child.childName.split(' ')[0];
+     a.href='profile.html';
+   }
+ });
+})();

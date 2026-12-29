@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fun World | بروفايل طفلي</title><link rel="icon" href="favicon.png">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Tahoma,Arial,sans-serif}
+body{margin:0;background:#fff8ec;color:#16233b}
+.nav{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 5vw;background:#0b1e3af2;color:#fff}
+.brand{font-weight:900;font-size:22px;text-decoration:none;color:#fff;direction:ltr}
+.balls{display:inline-flex;gap:3px;margin-inline-end:8px}.balls i{width:13px;height:13px;border-radius:50%}
+.balls i:nth-child(1){background:#e63946}.balls i:nth-child(2){background:#f5c542}.balls i:nth-child(3){background:#22c55e}.balls i:nth-child(4){background:#38bdf8}
+.nav a.home{color:#fff;text-decoration:none;font-weight:800}
+.cover{height:190px;background:linear-gradient(140deg,#0b1e3a,#123a6b 55%,#c81e3a);position:relative;overflow:hidden}
+.cover::after{content:"🎈 🧸 🛝 📚 🎨";position:absolute;inset:auto 0 18px;text-align:center;font-size:34px;letter-spacing:18px;opacity:.85}
+.wrap{max-width:860px;margin:auto;padding:0 5vw 60px}
+.head{text-align:center;margin-top:-72px;position:relative;z-index:2}
+.avatar{width:144px;height:144px;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 14px 34px #0003;background:#fff0c2}
+.avatar.emoji{display:grid;place-items:center;font-size:76px;margin:auto}
+h1{margin:12px 0 4px;font-size:36px}.sub{color:#5b6b84;font-weight:700;margin:0}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.chip{background:#fff;border:1px solid #ffe3b3;border-radius:999px;padding:9px 18px;font-weight:900;box-shadow:0 6px 16px #7a4a0012}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #ffe3b3;border-radius:26px;padding:24px;box-shadow:0 14px 34px #7a4a0014}
+.card h2{margin:0 0 14px;font-size:21px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #fff0d6;font-weight:700}
+.row span{color:#5b6b84}.row:last-child{border:0}
+.qr{text-align:center}.qr img{width:210px;height:210px;padding:8px;border:2px solid #ffe3b3;border-radius:20px;background:#fff}
+.qr p{color:#5b6b84;font-weight:700;line-height:1.8}
+.btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font-weight:900;font-size:16px;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,#c81e3a,#f59e0b);color:#fff}
+.btn.ghost{background:#fff;color:#c81e3a;border:2px solid #ffc9d4}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+</style></head><body>
+<header class="nav">
+ <a class="brand" href="index.html"><span class="balls"><i></i><i></i><i></i><i></i></span>Fun World</a>
+ <a class="home" href="index.html">← الرئيسية</a>
+</header>
+<div class="cover"></div>
+<main class="wrap" id="app"></main>
+<script>
+const user=localStorage.getItem('fw_session');
+const all=JSON.parse(localStorage.getItem('fw_children')||'[]');
+const c=all.find(x=>x.username===user);
+if(!c){location.href='login.html'}
+else{
+ const qr='https://api.qrserver.com/v1/create-qr-code/?size=420x420&data='+
+  encodeURIComponent('FUNWORLD:'+c.id+':'+c.username);
+ document.getElementById('app').innerHTML=`
+ <div class="head">
+  ${c.photo?`<img class="avatar" src="${c.photo}" alt="${c.childName}">`:'<div class="avatar emoji">🧒</div>'}
+  <h1>${c.childName}</h1>
+  <p class="sub">أهلًا بيك يا ${c.parentName} 👋</p>
+  <div class="chips"><span class="chip">🎂 ${c.age} سنة</span><span class="chip">🪪 <span dir="ltr">${c.id}</span></span><span class="chip">👤 <span dir="ltr">@${c.username}</span></span></div>
+ </div>
+ <div class="grid">
+  <section class="card"><h2>بيانات الطفل</h2>
+   <div class="row"><span>اسم الطفل</span><b>${c.childName}</b></div>
+   <div class="row"><span>السن</span><b>${c.age} سنة</b></div>
+   <div class="row"><span>ولي الأمر</span><b>${c.parentName}</b></div>
+   <div class="row"><span>رقم الموبايل</span><b dir="ltr">${c.parentPhone}</b></div>
+   <div class="row"><span>كود الطفل</span><b dir="ltr">${c.id}</b></div>
+  </section>
+  <section class="card qr"><h2>كود الحضور</h2>
+   <img src="${qr}" alt="QR الحضور">
+   <p>ورّي الكود ده عند الوصول<br>وخده سكرين شوت 📸</p>
+  </section>
+ </div>
+ <div class="actions">
+  <a class="btn" href="index.html">رجوع للموقع</a>
+  <button class="btn ghost" id="logout">تسجيل خروج</button>
+ </div>`;
+ document.getElementById('logout').onclick=()=>{
+  localStorage.removeItem('fw_session');location.href='index.html';
+ };
+}
+</script></body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fun World | لوحة التحكم</title><link rel="icon" href="favicon.png">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Tahoma,Arial,sans-serif}
+body{margin:0;background:#0b1e3a;color:#fff;padding:20px 4vw}
+h1,h2{text-align:center}.card{background:#ffffff12;border:1px solid #ffffff2a;border-radius:24px;padding:20px;max-width:760px;margin:16px auto}
+label{display:grid;gap:6px;font-weight:800;margin:12px 0}
+input,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:16px}
+button{padding:14px 22px;border:0;border-radius:999px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(90deg,#c81e3a,#f59e0b);cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+#msg{text-align:center;font-weight:900;min-height:26px}
+.child{display:flex;gap:14px;align-items:center;background:#ffffff10;border-radius:18px;padding:12px;margin:10px 0}
+.child img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.child .del{background:#7f1d2d;padding:9px 16px;font-size:14px;margin-inline-start:auto}
+small{color:#cfe3ff}.links{text-align:center}.links a{color:#f5c542;font-weight:900;margin:0 10px}
+</style></head><body>
+<h1>🛠️ لوحة تحكم Fun World</h1>
+<p class="links"><a href="index.html">الموقع</a><a href="scan.html">الحضور 📷</a></p>
+<div class="card">
+ <label>رقم الأدمن PIN<input id="pin" inputmode="numeric" placeholder="••••"></label>
+ <button id="load">دخول وتحميل البيانات</button>
+ <p id="msg"></p>
+</div>
+<div class="card">
+ <h2>📢 شريط الإعلان</h2>
+ <label>نص الإعلان<input id="announce" placeholder="خصم 20% الأسبوع ده 🎉"></label>
+ <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="announce_on" style="width:auto"> الإعلان ظاهر للزوار</label>
+ <h2>✏️ الصفحة الرئيسية</h2>
+ <label>الكلام اللي تحت اسم الموقع<textarea id="hero_text" rows="2"></textarea></label>
+ <h2>💰 الأسعار</h2>
+ <div class="grid">
+  <label>ساعة كيدز أريا<input id="price_kids_hour" inputmode="numeric"></label>
+  <label>تحت سنتين ونص<input id="price_kids_under" inputmode="numeric"></label>
+  <label>اشتراك مسائي شهري<input id="price_kids_month" inputmode="numeric"></label>
+  <label>حضانة سنتين ونص<input id="price_nursery_25" inputmode="numeric"></label>
+  <label>حضانة 3 سنين ونص<input id="price_nursery_35" inputmode="numeric"></label>
+  <label>سبلايز / أتوبيس<input id="price_extras" inputmode="numeric"></label>
+ </div>
+ <h2>🎄 الإيفنت</h2>
+ <label>عنوان الإيفنت<input id="event_title"></label>
+ <label>التاريخ والمواعيد<input id="event_date"></label>
+ <label>سعر التذكرة<input id="event_price"></label>
+ <label>رسالة الخصم<input id="event_discount"></label>
+ <button id="save" style="width:100%">حفظ كل التعديلات ✅</button>
+</div>
+<div class="card">
+ <h2>🧒 الأطفال المسجلين</h2>
+ <label>بحث بالاسم<input id="search" placeholder="اكتب اسم الطفل"></label>
+ <div id="children"><small>دوس دخول فوق عشان تحملهم</small></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const FIELDS=['announce','hero_text','price_kids_hour','price_kids_under','price_kids_month','price_nursery_25','price_nursery_35','price_extras','event_title','event_date','event_price','event_discount'];
+$('pin').value=localStorage.getItem('fw_pin')||'';
+let kids=[];
+function say(t,ok){$('msg').textContent=t;$('msg').style.color=ok?'#9bf0b3':'#ffb3b3'}
+async function loadAll(){
+ localStorage.setItem('fw_pin',$('pin').value);
+ const s=await (await fetch('/api/settings')).json();
+ FIELDS.forEach(f=>{if(s[f]!==undefined)$(f).value=s[f]});
+ $('announce_on').checked=s.announce_on==='1';
+ const r=await fetch('/api/children?pin='+encodeURIComponent($('pin').value));
+ if(!r.ok)return say('الـ PIN غلط',false);
+ kids=await r.json();renderKids();
+ say('اتحملت البيانات ✅ '+kids.length+' طفل مسجل',true);
+}
+function renderKids(){
+ const q=$('search').value.trim();
+ $('children').innerHTML=kids.filter(c=>!q||c.child_name.includes(q)).map(c=>`
+  <div class="child">${c.photo?`<img src="${c.photo}">`:'<span style="font-size:40px">🧒</span>'}
+   <div><b>${c.child_name}</b> <small>${c.age} سنة · ${c.id}</small><br>
+   <small>${c.parent_name} · <span dir="ltr">${c.parent_phone}</span> · @${c.username}</small></div>
+   <button class="del" onclick="delKid('${c.id}','${c.child_name}')">حذف</button></div>`).join('')
+  ||'<small>مفيش أطفال</small>';
+}
+async function delKid(id,name){
+ if(!confirm('تحذف '+name+' وحضوره؟'))return;
+ const r=await fetch('/api/children',{method:'DELETE',headers:{'content-type':'application/json'},
+  body:JSON.stringify({pin:$('pin').value,id})});
+ if(r.ok){kids=kids.filter(c=>c.id!==id);renderKids();say('اتحذف '+name,true)}
+}
+$('search').oninput=renderKids;
+$('load').onclick=loadAll;
+$('save').onclick=async()=>{
+ const values={announce_on:$('announce_on').checked?'1':'0'};
+ FIELDS.forEach(f=>values[f]=$(f).value.trim());
+ const r=await fetch('/api/settings',{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({pin:$('pin').value,values})});
+ const d=await r.json().catch(()=>({}));
+ say(r.ok?'اتحفظ، افتح الموقع هتلاقي التعديل ظهر ✅':'فشل الحفظ: '+(d.error||r.status),r.ok);
+};
+</script></body></html>

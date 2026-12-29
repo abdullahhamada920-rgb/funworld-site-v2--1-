@@ -82,12 +82,12 @@ async function delKid(id,name){
 }
 $('search').oninput=renderKids;
 $('load').onclick=loadAll;
-$('save').onclick=async()=>{
+$('save').onclick=async()=>{$('save').textContent='بنحفظ...';
  const values={announce_on:$('announce_on').checked?'1':'0'};
  FIELDS.forEach(f=>values[f]=$(f).value.trim());
  const r=await fetch('/api/settings',{method:'POST',headers:{'content-type':'application/json'},
   body:JSON.stringify({pin:$('pin').value,values})});
  const d=await r.json().catch(()=>({}));
- say(r.ok?'اتحفظ، افتح الموقع هتلاقي التعديل ظهر ✅':'فشل الحفظ: '+(d.error||r.status),r.ok);
+ const txt=r.ok?'اتحفظ ✅ افتح الموقع هتلاقي التعديل ظهر':'فشل الحفظ: '+(d.error||r.status);say(txt,r.ok);alert(txt);$('save').textContent='حفظ كل التعديلات ✅';
 };
 </script></body></html>

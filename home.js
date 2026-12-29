@@ -60,3 +60,43 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 const toTop = document.getElementById('toTop');
 addEventListener('scroll',()=>toTop.classList.toggle('show', scrollY > 600),{passive:true});
 toTop.onclick = ()=>scrollTo({top:0,behavior:'smooth'});
+
+
+// ===== بروفايل الطفل بعد اللوج إن =====
+(function(){
+ const user=localStorage.getItem('fw_session');
+ const all=JSON.parse(localStorage.getItem('fw_children')||'[]');
+ const child=all.find(c=>c.username===user);
+ if(!child)return;
+ // زرار التسجيل في الناف يبقى اسم الطفل
+ document.querySelectorAll('a[href="login.html"]').forEach(a=>{
+   if(a.classList.contains('navCta')){a.textContent='👤 '+child.childName.split(' ')[0];a.href='#profile';}
+ });
+ const qr='https://api.qrserver.com/v1/create-qr-code/?size=360x360&data='+
+   encodeURIComponent('FUNWORLD:'+child.id+':'+child.username);
+ const sec=document.createElement('section');
+ sec.className='wrap';sec.id='profile';
+ sec.innerHTML=`
+  <h2>بروفايل طفلك 👤</h2>
+  <p class="sub">أهلًا بيك يا ${child.parentName}، ده حساب ${child.childName} عندنا</p>
+  <div class="profileCard">
+    ${child.photo?`<img class="profilePhoto" src="${child.photo}" alt="${child.childName}">`:'<div class="profilePhoto emoji">🧒</div>'}
+    <div class="profileInfo">
+      <h3>${child.childName}</h3>
+      <p>🎂 السن: ${child.age} سنة</p>
+      <p>👨‍👩‍👧 ولي الأمر: ${child.parentName}</p>
+      <p>📱 <span dir="ltr">${child.parentPhone}</span></p>
+      <p>🪪 كود الطفل: <b dir="ltr">${child.id}</b></p>
+      <button class="btn small" id="logoutBtn">تسجيل خروج</button>
+    </div>
+    <div class="profileQR">
+      <img src="${qr}" alt="QR الطفل">
+      <small>الـ QR الخاص بطفلك<br>خده سكرين شوت للحضور 📸</small>
+    </div>
+  </div>`;
+ document.querySelector('.hero').after(sec);
+ document.getElementById('logoutBtn').onclick=()=>{
+   localStorage.removeItem('fw_session');location.href='index.html';
+ };
+ if(location.hash==='#profile')setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),300);
+})();

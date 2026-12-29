@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fun World Login</title><link rel="stylesheet" href="login.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1e3a"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png">
+
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="deco tree">🎄</div><div class="deco snowman">⛄</div>
+<main class="card">
+<div class="logo"><img src="icon-192.png" alt="Fun World" style="width:96px;height:96px;border-radius:24px"></div>
+<h1>Fun World</h1>
+<p class="sub">أهلًا بيك في احتفال الكريسماس 🎄</p>
+<div class="tabs">
+<button type="button" class="tab active" data-tab="loginForm">دخول</button>
+<button type="button" class="tab" data-tab="registerForm">تسجيل طفل جديد</button>
+</div>
+
+<form id="loginForm">
+<label>اسم المستخدم<input id="username" autocomplete="username" placeholder="اكتب اسم المستخدم" required></label>
+<label>كلمة المرور<span class="pass"><input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" id="eye">👁️</button></span></label>
+<label>رقم الموبايل<input id="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+<p class="msg" id="msg"></p>
+<button class="login" type="submit">دخول 🎁</button><div id="result" style="text-align:center;font-weight:800;line-height:1.9"></div>
+</form>
+
+<form id="registerForm" hidden>
+<label class="photoBox"><img id="childPreview" alt=""><span id="photoText">📷 صورة الطفل<br><small>دوس هنا واختار صورة</small></span><input id="childPhoto" type="file" accept="image/*" hidden></label>
+<label>اسم الطفل<input id="childName" placeholder="اسم الطفل بالكامل" required></label>
+<label>سن الطفل<input id="childAge" type="number" min="1" max="12" step="0.5" placeholder="مثال: 4" required></label>
+<label>اسم ولي الأمر<input id="parentName" placeholder="اسم الأب أو الأم" required></label>
+<label>رقم ولي الأمر<input id="parentPhone" inputmode="tel" placeholder="01xxxxxxxxx" required></label>
+<label>اسم المستخدم<input id="regUsername" autocomplete="username" placeholder="مثال: body.hamada" required></label>
+<label>كلمة المرور<input id="regPassword" type="password" autocomplete="new-password" placeholder="6 حروف على الأقل" required></label>
+<label>تأكيد كلمة المرور<input id="regPassword2" type="password" autocomplete="new-password" placeholder="اكتبها تاني" required></label>
+<p class="msg" id="regMsg"></p>
+<button class="login" type="submit">تسجيل الطفل 🎁</button>
+</form>
+</main>
+<script src="login.js"></script>
+<script src="pwa.js"></script></body>
+</html>

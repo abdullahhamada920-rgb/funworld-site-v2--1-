@@ -1,0 +1,13 @@
+*{box-sizing:border-box;font-family:system-ui,Tahoma,sans-serif}body{margin:0;min-height:100vh;color:#fff;overflow-x:hidden;background:linear-gradient(120deg,#071a12,#3b0a14,#0b1e3a,#071a12);background-size:300% 300%;animation:bg 14s ease infinite;text-align:center;padding:34px 16px 130px}
+@keyframes bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}.wrap{position:relative;z-index:2;width:min(560px,94vw);margin:auto}
+h1{font-size:52px;margin:6px 0;direction:ltr;background:linear-gradient(90deg,#f5c542,#ff6b9a,#e63946,#22c55e,#38bdf8,#f5c542);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:t 5s linear infinite}
+@keyframes t{to{background-position:300% 0}}.card{padding:18px 22px;background:#0d1626d9;border:1px solid #ffffff22;border-radius:28px;margin-top:16px;backdrop-filter:blur(8px)}
+.gift{font-size:84px;line-height:1.15;cursor:pointer;display:inline-block;animation:bounce 1.6s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.btn{display:block;padding:15px;border-radius:999px;color:#fff;text-decoration:none;font-weight:900;font-size:18px;margin-top:12px;background:linear-gradient(90deg,#c81e3a,#f59e0b)}
+.snowman{position:fixed;bottom:14px;right:14px;z-index:3;font-size:64px;cursor:pointer;filter:drop-shadow(0 10px 18px #0008);transition:transform .3s}
+.snowman.wave{transform:rotate(-12deg) translateY(-8px)}
+.actions{position:fixed;bottom:92px;right:14px;z-index:3;display:none;gap:8px}
+.actions a{padding:12px 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:900}
+.call{background:#2563eb}.wa{background:#16a34a}#giftMsg{font-weight:900;color:#7CFC9A;min-height:28px}

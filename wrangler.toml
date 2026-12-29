@@ -1,4 +1,4 @@
-name = "funworld-2"
+name = "funworld-1"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
@@ -6,10 +6,11 @@ compatibility_date = "2026-01-01"
 directory = "./public"
 binding = "ASSETS"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "funworld"
-database_id = "حط-هنا-الـ-id-اللي-هيطلعلك"
+# شيل علامة # من السطور دي بعد ما تعمل D1 وتحط الـ id الحقيقي
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "funworld"
+# database_id = "حط-الـ-id-هنا"
 
 [vars]
 ADMIN_PIN = "1234"

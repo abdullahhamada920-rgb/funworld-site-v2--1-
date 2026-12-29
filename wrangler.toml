@@ -3,14 +3,13 @@ main = "worker.js"
 compatibility_date = "2026-01-01"
 
 [assets]
-directory = "./public"
+directory = "."
 binding = "ASSETS"
 
-# شيل علامة # من السطور دي بعد ما تعمل D1 وتحط الـ id الحقيقي
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "funworld"
-# database_id = "حط-الـ-id-هنا"
+[[d1_databases]]
+binding = "DB"
+database_name = "funworld"
+database_id = "dfc66036-01d5-4821-bfc3-b8aae931758c"
 
 [vars]
 ADMIN_PIN = "Fw.www.Admin.139713"

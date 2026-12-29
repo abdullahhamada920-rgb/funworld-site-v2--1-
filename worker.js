@@ -54,30 +54,6 @@ export default{
        WHERE day>=date(?,'-6 days') GROUP BY day ORDER BY day`).bind(d).all();
      return json({day:d,count:list.results.length,totalChildren:total.n,list:list.results,week:week.results});
     }
-
-    if(p==='/api/settings'&&req.method==='GET'){
-     const rows=await env.DB.prepare('SELECT k,v FROM settings').all();
-     const o={};rows.results.forEach(r=>o[r.k]=r.v);return json(o);
-    }
-    if(p==='/api/settings'&&req.method==='POST'){
-     const b=await req.json();
-     if(b.pin!==env.ADMIN_PIN)return json({error:'PIN غلط'},403);
-     for(const [k,v] of Object.entries(b.values||{}))
-       await env.DB.prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,String(v)).run();
-     return json({ok:true});
-    }
-    if(p==='/api/children'&&req.method==='GET'){
-     if(url.searchParams.get('pin')!==env.ADMIN_PIN)return json({error:'PIN غلط'},403);
-     const rows=await env.DB.prepare('SELECT id,username,child_name,age,parent_name,parent_phone,photo,created_at FROM children ORDER BY created_at DESC').all();
-     return json(rows.results);
-    }
-    if(p==='/api/children'&&req.method==='DELETE'){
-     const b=await req.json();
-     if(b.pin!==env.ADMIN_PIN)return json({error:'PIN غلط'},403);
-     await env.DB.prepare('DELETE FROM attendance WHERE child_id=?').bind(b.id).run();
-     await env.DB.prepare('DELETE FROM children WHERE id=?').bind(b.id).run();
-     return json({ok:true});
-    }
     return json({error:'not found'},404);
    }catch(e){return json({error:String(e)},500)}
   }

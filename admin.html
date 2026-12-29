@@ -18,7 +18,7 @@ small{color:#cfe3ff}.links{text-align:center}.links a{color:#f5c542;font-weight:
 <h1>🛠️ لوحة تحكم Fun World</h1>
 <p class="links"><a href="index.html">الموقع</a><a href="scan.html">الحضور 📷</a></p>
 <div class="card">
- <label>رقم الأدمن PIN<input id="pin" inputmode="numeric" placeholder="••••"></label>
+ <label>رقم الأدمن PIN<input id="pin" type="password" placeholder="••••••••"></label>
  <button id="load">دخول وتحميل البيانات</button>
  <p id="msg"></p>
 </div>
@@ -82,12 +82,12 @@ async function delKid(id,name){
 }
 $('search').oninput=renderKids;
 $('load').onclick=loadAll;
-$('save').onclick=async()=>{$('save').textContent='بنحفظ...';
+$('save').onclick=async()=>{
  const values={announce_on:$('announce_on').checked?'1':'0'};
  FIELDS.forEach(f=>values[f]=$(f).value.trim());
  const r=await fetch('/api/settings',{method:'POST',headers:{'content-type':'application/json'},
   body:JSON.stringify({pin:$('pin').value,values})});
  const d=await r.json().catch(()=>({}));
- const txt=r.ok?'اتحفظ ✅ افتح الموقع هتلاقي التعديل ظهر':'فشل الحفظ: '+(d.error||r.status);say(txt,r.ok);alert(txt);$('save').textContent='حفظ كل التعديلات ✅';
+ say(r.ok?'اتحفظ، افتح الموقع هتلاقي التعديل ظهر ✅':'فشل الحفظ: '+(d.error||r.status),r.ok);
 };
 </script></body></html>
